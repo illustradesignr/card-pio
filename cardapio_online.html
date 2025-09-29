@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comanda Digital Arena</title>
+    <!-- Carregando Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Carregando a fonte Inter e configurando o Tailwind -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        
+        /* 1. Cores e Fundo para Vibe Arena/Praia */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #121212; /* Fundo bem escuro para contraste */
+            color: #f0f0f0; /* Texto claro */
+        }
+        
+        /* 2. Cartões de Item Modernos e "Clicáveis" */
+        .item-card {
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+            transition: transform 0.2s, background-color 0.2s, border 0.2s;
+            border: 2px solid transparent;
+            cursor: default; /* Remove o cursor de ponteiro do cartão principal */
+        }
+        .item-card:hover {
+            transform: translateY(-3px);
+            background-color: #202020; /* Escurece um pouco mais no hover */
+            border-color: #FFC700; /* Borda amarela no hover */
+        }
+        
+        /* 3. Cor Amarela Principal (Dourado/Sol) */
+        .price-tag {
+            background-color: #FFC700; /* Amarelo Dourado Vibrante */
+            color: #1a1a1a;
+        }
+        .section-title, .brand-color {
+            color: #FFC700;
+        }
+        
+        /* 4. Estilos para o menu fixo (Barra de Navegação) */
+        #menu-nav {
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            background-color: rgba(18, 18, 18, 0.95);
+        }
+        .nav-link {
+            transition: background-color 0.2s, color 0.2s;
+            border-color: #FFC700 !important; /* Borda amarela nos botões */
+        }
+        .nav-link:hover {
+            background-color: rgba(255, 199, 0, 0.2) !important; /* Amarelo transparente no hover */
+        }
+
+        /* 5. Estilos para o Modal da Comanda */
+        #comanda-sidebar {
+            transition: transform 0.3s ease-out;
+            box-shadow: -4px 0 15px rgba(0, 0, 0, 0.5);
+            background-color: #1a1a1a;
+        }
+        
+        /* Visível no mobile, esconde sidebar (Desktop) */
+        @media (max-width: 767px) {
+            #comanda-sidebar {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                width: 100%;
+                height: 80%; /* Altura no mobile */
+                transform: translateY(100%);
+            }
+            .sidebar-open {
+                transform: translateY(0) !important;
+            }
+            #floating-cart-btn {
+                display: flex;
+            }
+        }
+        
+        /* Esconde botão flutuante no desktop, mostra sidebar */
+        @media (min-width: 768px) {
+             #comanda-sidebar {
+                transform: translateX(0) !important; /* Sempre visível no desktop */
+                height: 100vh;
+                top: 0;
+                right: 0;
+                width: 320px;
+                left: auto;
+            }
+            #floating-cart-btn {
+                display: none;
+            }
+            main {
+                margin-right: 320px; /* Cria espaço para a sidebar */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Estrutura de Dados do Cardápio (JavaScript) -->
+    <script>
+        // Dados do Cardápio (Ajustados para ter IDs únicos e preços em string)
+        const menuData = {
+            'petiscos': {
+                title: '🍔 Petiscos & Porções',
+                description: 'Ideal para compartilhar após o Beach Tennis. Pra cima!',
+                items: [
+                    { id: 'batata-frita', name: 'Batata Frita', desc: 'Acompanha Molho Rosé.', price: '20,00' },
+                    { id: 'macaxeira', name: 'Macaxeira', desc: 'Acompanha Molho Rosé.', price: '20,00' },
+                    { id: 'file-fritas', name: 'Filé com Fritas', desc: '300g de filé e 150g de batata.', price: '65,00' },
+                    { id: 'calabresa-acebolada', name: 'Calabresa Acebolada', desc: '400g de calabresa, farofa e vinagrete.', price: '25,00' },
+                    { id: 'calabresa-fritas', name: 'Calabresa com Fritas', desc: '400g de calabresa, 150g de batata, Molho Rosé, farofa e vinagrete.', price: '40,00' },
+                    { id: 'torresmo', name: 'Torresmo', desc: '200g de torresmo crocante.', price: '25,00' },
+                    { id: 'trio-nordestino', name: 'Trio Nordestino', desc: 'Carne de Sol (300g), Queijo Coalho Empanado (150g) e Macaxeira Frita (150g).', price: '60,00' },
+                    { id: 'pastel', name: 'Pastel (Carne/Queijo/Misto)', desc: 'Carne / Queijo / Misto (Carne e Queijo).', price: '25,00' },
+                    { id: 'jantinha', name: 'Jantinha', desc: 'Baião de Dois, Espetinho, Farofa, Vinagrete e Macaxeira Frita.', price: '26,00' },
+                    { id: 'camarao-empanado', name: 'Camarão Empanado', desc: 'Camarões empanados com Molho Tártaro.', price: '65,00' },
+                    { id: 'camarao-alho-oleo', name: 'Camarão no Alho e Óleo', desc: 'Camarões selados no alho e óleo, farofa e vinagrete.', price: '65,00' },
+                    { id: 'peixe-frito-tilapia', name: 'Peixe Frito (Tilápia)', desc: '6 postas de Tilápia, vinagrete, farofa e molho de limão com pimenta.', price: '45,00' },
+                    { id: 'bolinha-queijo', name: 'Bolinha de Queijo', desc: 'Acompanha Molho Rosé ou Geléia de Pimenta.', price: '25,00' },
+                    { id: 'bolinha-carne-sol', name: 'Bolinha de Carne de Sol', desc: 'Acompanha Molho Rosé ou Geléia de Pimenta.', price: '28,00' },
+                    { id: 'bolinha-camarao', name: 'Bolinha de Camarão', desc: 'Acompanha Molho Rosé ou Geléia de Pimenta.', price: '28,00' },
+                    { id: 'tripinha', name: 'Tripinha', desc: 'Acompanha Farofa e Vinagrete.', price: '25,00' },
+                    { id: 'chapa-mista', name: 'Chapa Mista', desc: 'Alcatra (150g), Frango (150g), Calabresa (150g), Batata (150g), Farofa e Vinagrete.', price: '60,00' },
+                ]
+            },
+            'caldos': {
+                title: '🍵 Caldinhos',
+                description: 'Perfeitos para recuperar a energia.',
+                items: [
+                    { id: 'caldo-camarao', name: 'Caldinho de Camarão', desc: 'Com Ovo e Azeitona.', price: '15,00' },
+                    { id: 'caldo-peixe', name: 'Caldinho de Peixe', desc: 'Com Ovo e Azeitona.', price: '10,00' },
+                    { id: 'caldo-macaxeira', name: 'Caldinho de Macaxeira', desc: 'Com Ovo e Azeitona.', price: '10,00' },
+                ]
+            },
+            'almoco': {
+                title: '☀️ Pratos Especiais (Almoço de Domingo)',
+                description: 'Especialidades regionais para o seu fim de semana na arena.',
+                items: [
+                    { id: 'almoco-carne-sol', name: 'Carne de Sol na Brasa c/ Acompanhamentos', desc: 'Carne de sol fatiada na chapa, com baião de dois, farofa de manteiga, macaxeira frita e vinagrete.', price: 'Consulte', disabled: true },
+                    { id: 'almoco-picanha', name: 'Picanha na Chapa', desc: 'Picanha grelhada, servida com arroz à grega, batata frita e molho à campanha.', price: 'Consulte', disabled: true },
+                    { id: 'almoco-churrasco-misto', name: 'Churrasco Misto da Arena', desc: 'Carne de sol, linguiça toscana e frango grelhado, acompanhados de arroz branco, feijão tropeiro e farofa.', price: 'Consulte', disabled: true },
+                    { id: 'almoco-galinhada', name: 'Galinhada da Arena', desc: 'Arroz de galinha caipira bem temperada, com cheiro verde, pimentão e farofa de banana.', price: 'Consulte', disabled: true },
+                    { id: 'almoco-frango-grelhado', name: 'Frango Grelhado na Manteiga de Alho', desc: 'Peito e coxa de frango grelhados, com arroz branco, salada verde e batata frita.', price: 'Consulte', disabled: true },
+                    { id: 'almoco-galinha-molho', name: 'Galinha Caipira ao Molho', desc: 'Cozida lentamente em molho caseiro com tomate, pimentão e cheiro verde, servida com arroz branco, pirão e farofa.', price: 'Consulte', disabled: true },
+                    { id: 'almoco-peixe-frito', name: 'Peixe Frito (Tambaqui, Tilápia ou Pescada)', desc: 'Servido inteiro ou em postas, com arroz branco, pirão, farofa e vinagrete.', price: 'Consulte', disabled: true },
+                    { id: 'almoco-moqueca', name: 'Moqueca Maranhense', desc: 'Peixe ao molho de leite de coco, pimentões, tomate e coentro, acompanhado de arroz branco e farofa.', price: 'Consulte', disabled: true },
+                    { id: 'almoco-peixe-camarao', name: 'Peixe ao Molho com Camarão', desc: 'Filé de peixe empanado em molho cremoso de camarão, servidas com arroz branco e farofa de manteiga.', price: 'Consulte', disabled: true },
+                    { id: 'almoco-arroz-cuxa', name: 'Arroz de Cuxá com Camarão', desc: 'Tradicional arroz maranhense com vinagreira, gergelim, camarão seco e temperos da terra, servido com camarões refogados.', price: 'Consulte', disabled: true },
+                ]
+            },
+            // Caipirinhas serão tratadas separadamente com um único botão de adição, o preço é variável
+            'caipirinhas': {
+                title: '🍸 Caipirinhas & Caipiroskas',
+                description: 'Nossos coquetéis clássicos, escolha sua base e fruta.',
+                items: [
+                    { id: 'caipirinha-limao-cachaça', name: 'Caipirinha de Limão (Cachaça)', desc: '', price: '10,00' },
+                    { id: 'caipirinha-limao-vodka', name: 'Caipirinha de Limão (Vodka)', desc: '', price: '12,00' },
+                    { id: 'caipirinha-maracuja-cachaça', name: 'Caipirinha de Maracujá (Cachaça)', desc: '', price: '12,00' },
+                    { id: 'caipirinha-maracuja-vodka', name: 'Caipirinha de Maracujá (Vodka)', desc: '', price: '15,00' },
+                    { id: 'caipirinha-abacaxi-cachaça', name: 'Caipirinha de Abacaxi (Cachaça)', desc: '', price: '12,00' },
+                    { id: 'caipirinha-abacaxi-vodka', name: 'Caipirinha de Abacaxi (Vodka)', desc: '', price: '15,00' },
+                    { id: 'caipirinha-kiwi-cachaça', name: 'Caipirinha de Kiwi (Cachaça)', desc: '', price: '12,00' },
+                    { id: 'caipirinha-kiwi-vodka', name: 'Caipirinha de Kiwi (Vodka)', desc: '', price: '15,00' },
+                    { id: 'caipirinha-morango-cachaça', name: 'Caipirinha de Morango (Cachaça)', desc: '', price: '15,00' },
+                    { id: 'caipirinha-morango-vodka', name: 'Caipirinha de Morango (Vodka)', desc: '', price: '18,00' },
+                ]
+            },
+            'gin': {
+                title: '🍹 Gins & Tônicas',
+                description: 'Refrescantes e tropicais para o calor da arena.',
+                items: [
+                    { id: 'gin-abacaxi', name: 'Gin Abacaxi', desc: '', price: '25,00' },
+                    { id: 'gin-melancia', name: 'Gin Melancia', desc: '', price: '25,00' },
+                    { id: 'gin-morango', name: 'Gin Morango', desc: '', price: '25,00' },
+                    { id: 'gin-tropical', name: 'Gin Tropical', desc: '', price: '22,00' },
+                    { id: 'gin-tonica', name: 'Gin Tônica', desc: '', price: '22,00' },
+                ]
+            },
+            'drinks_outros': {
+                title: '✨ Drinks Especiais da Casa',
+                description: 'Receitas exclusivas com o toque Arena.',
+                items: [
+                    { id: 'drink-beijo-na-boca', name: 'Beijo na Boca', desc: 'Morango, Leite Condensado, Vodka e Gelo.', price: '25,00' },
+                    { id: 'drink-arena-dourada', name: 'Arena Dourada', desc: 'Aperol, Vodka, Suco de Abacaxi, Xarope de Maracujá.', price: '25,00' },
+                    { id: 'drink-delicius-tropical', name: 'Delicius Tropical', desc: 'Gin, Xarope de Maracujá, Suco de Laranja, Energético Tropical.', price: '25,00' },
+                    { id: 'drink-sexy-on-the-beach', name: 'Sexy on the Beach', desc: 'Vodka, Licor de Pêssego, Suco de Laranja, Suco de Cranberry e Gelo.', price: '25,00' },
+                    { id: 'drink-margarita', name: 'Margarita (Clássica)', desc: 'Tequila, Licor de Laranja, Suco de Limão, Gelo e Sal.', price: '25,00' },
+                    { id: 'drink-margarita-blue', name: 'Margarita Blue', desc: 'Tequila, Curaçau Blue, Suco de Limão, Gelo e Sal.', price: '25,00' },
+                    { id: 'drink-margarita-red', name: 'Margarita Red', desc: 'Tequila, Curaçau Red, Suco de Limão, Gelo e Sal.', price: '25,00' },
+                    { id: 'drink-negroni', name: 'Negroni', desc: 'Campari, Vermute, Gin e Rodelas de Laranja.', price: '25,00' },
+                    { id: 'drink-caipveja', name: 'Caipveja', desc: 'Cerveja, Vodka, Limão e Sal.', price: '25,00' },
+                    { id: 'drink-cozimel', name: 'Cozimel', desc: 'Cerveja, Borda de Sal e Limão.', price: '15,00' },
+                    { id: 'drink-aurora-serrana', name: 'Aurora Serrana', desc: 'Whisky, Vodka, Xarope de Açúcar, Tangerina e Rapadura.', price: '28,00' },
+                    { id: 'drink-maracujack', name: 'Maracujack', desc: 'Jack Daniel\'s de Mel, Maracujá, Xarope de Maracujá, Suco Limão e Hortelã.', price: '28,00' },
+                    { id: 'drink-lagoa-azul', name: 'Lagoa Azul', desc: 'Vodka, Curaçau Blue, Suco de Limão, Soda Limão e Rodela de Laranja.', price: '25,00' },
+                    { id: 'drink-red-frut', name: 'Red Frut', desc: 'Gin, Xarope de Morango, Suco de Limão, Morango, Uva, Água c/ Gás ou Soda.', price: '25,00' },
+                ]
+            },
+            'cervejas': {
+                title: '🍻 Cervejas',
+                description: 'Geladas no ponto certo, do jeito que o campeão gosta!',
+                items: [
+                    { id: 'heineken-600', name: 'Heineken 600ml', price: '15,00' },
+                    { id: 'stella-600', name: 'Stella Artois 600ml', price: '14,00' },
+                    { id: 'spaten-600', name: 'Spaten 600ml', price: '13,00' },
+                    { id: 'budweiser-600', name: 'Budweiser 600ml', price: '12,00' },
+                    { id: 'original-600', name: 'Antarctica Original 600ml', price: '12,00' },
+                    { id: 'skol-600', name: 'Skol 600ml', price: '10,00' },
+                    { id: 'amstel-600', name: 'Amstel 600ml', price: '10,00' },
+                    { name: '--- LONG NECK ---', price: null },
+                    { id: 'corona-ln', name: 'Corona Extra LN', price: '11,00' },
+                    { id: 'heineken-ln', name: 'Heineken LN', price: '10,00' },
+                    { id: 'stella-ln', name: 'Stella LN', price: '10,00' },
+                    { id: 'stella-gold-ln', name: 'Stella Gold LN', price: '10,00' },
+                    { id: 'budweiser-ln', name: 'Budweiser LN', price: '9,00' },
+                    { name: '--- SEM ÁLCOOL ---', price: null },
+                    { id: 'corona-zero-ln', name: 'Corona Zero LN', price: '10,00' },
+                    { id: 'heineken-zero-ln', name: 'Heineken Zero LN', price: '10,00' },
+                ]
+            },
+            'nao_alcoolicas': {
+                title: '🥤 Sucos, Refrigerantes & Hidratação',
+                description: 'Recarregue as energias após o jogo.',
+                items: [
+                    { name: '--- SUCOS NATURAIS ---', price: null },
+                    { id: 'suco-acerola', name: 'Acerola', price: '10,00' },
+                    { id: 'suco-abacaxi', name: 'Abacaxi', price: '10,00' },
+                    { id: 'suco-caja', name: 'Cajá', price: '10,00' },
+                    { id: 'suco-caju', name: 'Caju', price: '10,00' },
+                    { id: 'suco-maracuja', name: 'Maracujá', price: '10,00' },
+                    { id: 'suco-goiaba', name: 'Goiaba', price: '10,00' },
+                    { id: 'suco-manga', name: 'Manga', price: '10,00' },
+                    { id: 'suco-morango', name: 'Morango (fruta)', price: '12,00' },
+                    { id: 'suco-laranja', name: 'Laranja (fruta)', price: '12,00' },
+                    { name: '--- REFRIGERANTES ---', price: null },
+                    { id: 'coca-lata', name: 'Coca-Cola Lata', price: '6,00' },
+                    { id: 'coca-zero-lata', name: 'Coca-Cola Zero Lata', price: '6,00' },
+                    { id: 'guarana-jesus-lata', name: 'Guaraná Jesus Lata', price: '6,00' },
+                    { id: 'sprite-lata', name: 'Sprite Lata', price: '6,00' },
+                    { id: 'fanta-laranja-lata', name: 'Fanta Laranja Lata', price: '5,00' },
+                    { id: 'fanta-uva-lata', name: 'Fanta Uva Lata', price: '5,00' },
+                    { id: 'guarana-lata', name: 'Guaraná Lata', price: '5,00' },
+                    { id: 'guarana-zero-lata', name: 'Guaraná Zero Lata', price: '5,00' },
+                    { name: '--- HIDRATAÇÃO ---', price: null },
+                    { id: 'agua-mineral', name: 'Água Mineral', price: '3,00' },
+                    { id: 'agua-gas', name: 'Água com Gás', price: '4,00' },
+                    { id: 'h2o', name: 'H2O', price: '8,00' },
+                    { id: 'limoneto', name: 'Limoneto', price: '8,00' },
+                    { id: 'coco-verde', name: 'Coco Verde', price: '6,00' },
+                    { id: 'gatorade', name: 'Gatorade', price: '9,00' },
+                    { id: 'powerade', name: 'Powerade', price: '9,00' },
+                    { id: 'redbull', name: 'Redbull', price: '15,00' },
+                    { id: 'redbull-tropical', name: 'Redbull Tropical', price: '15,00' },
+                    { id: 'redbull-sugar-free', name: 'Redbull Sugar Free', price: '15,00' },
+                ]
+            },
+            'doses': {
+                title: '🥃 Doses & Destilados',
+                description: 'Seu destilado favorito para celebrar a vitória (ou afogar a derrota).',
+                items: [
+                    { name: '--- WHISKY ---', price: null },
+                    { id: 'dose-buchannas', name: 'Buchannas (Dose)', price: '20,00' },
+                    { id: 'dose-red-label', name: 'Red Label (Dose)', price: '14,00' },
+                    { id: 'dose-old-parr', name: 'Old Parr (Dose)', price: '18,00' },
+                    { id: 'dose-black-label', name: 'Black Label (Dose)', price: '18,00' },
+                    { id: 'dose-jack-daniels', name: 'Jack Daniel\'s (Dose)', price: '15,00' },
+                    { name: '--- VODKA ---', price: null },
+                    { id: 'dose-absolut', name: 'Absolut (Dose)', price: '16,00' },
+                    { id: 'dose-ciroc', name: 'Ciroc (Dose)', price: '20,00' },
+                    { id: 'dose-smirnoff', name: 'Smirnoff (Dose)', price: '13,00' },
+                    { id: 'dose-orloff', name: 'Orloff (Dose)', price: '11,00' },
+                    { name: '--- OUTROS ---', price: null },
+                    { id: 'dose-cachacas', name: 'Cachaças', price: '5,00' },
+                    { id: 'dose-licor-43', name: 'Licor 43', price: '16,00' },
+                    { id: 'dose-montilla', name: 'Montilla', price: '13,00' },
+                    { id: 'dose-campari', name: 'Campari', price: '10,00' },
+                    { id: 'dose-campari-gourmet', name: 'Campari Gourmet', price: '12,00' },
+                    { id: 'dose-tequila', name: 'Tequila', price: '10,00' },
+                    { id: 'dose-martini', name: 'Martini', price: '12,00' },
+                    { id: 'dose-bananinha', name: 'Bananinha', price: '5,00' },
+                    { id: 'dose-tanqueray', name: 'Tanqueray', price: '18,00' },
+                    { id: 'ice-skol-beats', name: 'Skol Beats', price: '11,00' },
+                    { id: 'ice-51', name: '51 Ice - Sabores', price: '11,00' },
+                ]
+            },
+            'adicionais': {
+                title: '➕ Adicionais e Extras',
+                description: 'Para turbinar o seu prato!',
+                items: [
+                    { id: 'add-arroz', name: 'Arroz', price: '4,00' },
+                    { id: 'add-farofa', name: 'Farofa', price: '1,50' },
+                    { id: 'add-vinagrete', name: 'Vinagrete', price: '1,50' },
+                    { id: 'add-geleia-pimenta', name: 'Geléia de Pimenta', price: 'N/A', disabled: true },
+                ]
+            }
+        };
+
+        // Estado do Pedido
+        let currentOrder = [];
+        const STORAGE_KEY = 'arena_current_order';
+
+        // --- FUNÇÕES DE PERSISTÊNCIA ---
+
+        const saveOrder = () => {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(currentOrder));
+            } catch (e) {
+                console.error("Erro ao salvar o pedido no localStorage", e);
+            }
+        };
+
+        const loadOrder = () => {
+            try {
+                const storedOrder = localStorage.getItem(STORAGE_KEY);
+                if (storedOrder) {
+                    currentOrder = JSON.parse(storedOrder);
+                }
+            } catch (e) {
+                console.error("Erro ao carregar o pedido do localStorage", e);
+                currentOrder = [];
+            }
+        };
+
+        // --- FUNÇÕES DE PEDIDO ---
+
+        // Função utilitária para formatar o preço (R$ 0,00)
+        const formatPrice = (value) => {
+            return 'R$ ' + value.toFixed(2).replace('.', ',');
+        };
+
+        // Função utilitária para converter string de preço (ex: '20,00') para número
+        const parsePrice = (priceString) => {
+            return parseFloat(priceString.replace(',', '.'));
+        };
+
+        // 1. Adicionar Item ao Pedido
+        window.addItemToOrder = (itemId, itemName, itemPriceStr) => {
+            if (!itemPriceStr || itemPriceStr === 'N/A') return;
+
+            const itemPrice = parsePrice(itemPriceStr);
+            const existingItem = currentOrder.find(item => item.id === itemId);
+
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                currentOrder.push({
+                    id: itemId,
+                    name: itemName,
+                    price: itemPrice,
+                    quantity: 1
+                });
+            }
+            renderOrder();
+            saveOrder();
+        };
+
+        // 2. Atualizar Quantidade (ou remover se for 0)
+        window.updateQuantity = (itemId, change) => {
+            const itemIndex = currentOrder.findIndex(item => item.id === itemId);
+
+            if (itemIndex > -1) {
+                currentOrder[itemIndex].quantity += change;
+
+                if (currentOrder[itemIndex].quantity <= 0) {
+                    currentOrder.splice(itemIndex, 1); // Remove se a quantidade for <= 0
+                }
+            }
+            renderOrder();
+            saveOrder();
+        };
+
+        // 3. Renderizar o Pedido na Comanda
+        const renderOrder = () => {
+            const comandaList = document.getElementById('comanda-list');
+            const comandaTotal = document.getElementById('comanda-total');
+            const totalItemsCount = document.getElementById('total-items-count');
+            const floatingCount = document.getElementById('floating-count');
+            const finalizeBtn = document.getElementById('finalize-btn');
+            const totalCount = currentOrder.reduce((acc, item) => acc + item.quantity, 0);
+            const total = currentOrder.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+            
+
+            comandaList.innerHTML = '';
+
+            if (currentOrder.length === 0) {
+                comandaList.innerHTML = '<p class="text-gray-500 text-center py-8">Nenhum item adicionado ainda.</p>';
+            } else {
+                currentOrder.forEach(item => {
+                    const itemTotal = item.price * item.quantity;
+                    
+                    comandaList.innerHTML += `
+                        <div class="flex items-center justify-between p-3 border-b border-gray-700/50">
+                            <div class="flex-1 mr-2">
+                                <p class="text-white font-semibold">${item.name}</p>
+                                <p class="text-xs text-gray-400">${formatPrice(item.price)} x ${item.quantity}</p>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <button onclick="updateQuantity('${item.id}', -1)" class="w-6 h-6 bg-gray-600 hover:bg-red-500 text-white rounded-full transition duration-150 flex items-center justify-center text-lg leading-none p-0">-</button>
+                                <span class="font-bold text-lg text-white">${item.quantity}</span>
+                                <button onclick="updateQuantity('${item.id}', 1)" class="w-6 h-6 bg-gray-600 hover:bg-green-500 text-white rounded-full transition duration-150 flex items-center justify-center text-lg leading-none p-0">+</button>
+                            </div>
+                            <span class="font-extrabold text-sm ml-4 brand-color flex-shrink-0">${formatPrice(itemTotal)}</span>
+                        </div>
+                    `;
+                });
+            }
+
+            // Atualiza os displays de total
+            comandaTotal.textContent = formatPrice(total);
+            totalItemsCount.textContent = totalCount;
+            floatingCount.textContent = totalCount;
+
+            // Ativa/Desativa botão de finalizar
+            finalizeBtn.disabled = totalCount === 0;
+            finalizeBtn.classList.toggle('opacity-50', totalCount === 0);
+            finalizeBtn.classList.toggle('hover:bg-yellow-600', totalCount > 0);
+
+            // Mostra/Esconde botão flutuante no mobile
+            const floatingBtn = document.getElementById('floating-cart-btn');
+            floatingBtn.classList.toggle('scale-0', totalCount === 0);
+            floatingBtn.classList.toggle('scale-100', totalCount > 0);
+        };
+
+        // 4. Mostrar o Modal de Finalização (com inputs)
+        window.showComandaModal = () => {
+            if (currentOrder.length === 0) return;
+            
+            // Limpa o resumo anterior e mostra o modal
+            document.getElementById('comanda-final-summary').classList.add('hidden');
+            document.getElementById('comanda-final-modal').classList.remove('hidden');
+            
+            // Foca no campo de mesa/quadra
+            setTimeout(() => {
+                document.getElementById('input-mesa').focus();
+            }, 50);
+        };
+
+        // 5. Finalizar e Copiar o Pedido
+        window.finalizeAndCopy = () => {
+            const mesaInput = document.getElementById('input-mesa');
+            const nomeInput = document.getElementById('input-nome');
+            const finalSummaryDiv = document.getElementById('comanda-final-summary');
+            
+            // Validação
+            if (mesaInput.value.trim() === '') {
+                mesaInput.classList.add('border-red-500', 'ring-red-500');
+                mesaInput.placeholder = '🚨 Por favor, digite o Nº da Mesa/Quadra!';
+                return;
+            } else {
+                 mesaInput.classList.remove('border-red-500', 'ring-red-500');
+            }
+
+            let comandaText = "--- PEDIDO ARENA BEACH BAR ---\n";
+            comandaText += `MESA/QUADRA: ${mesaInput.value.trim().toUpperCase()}\n`;
+            if (nomeInput.value.trim()) {
+                comandaText += `CLIENTE: ${nomeInput.value.trim()}\n`;
+            }
+            comandaText += "-----------------------------------\n\n";
+
+            let total = 0;
+            currentOrder.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                comandaText += `${item.quantity}x ${item.name} (${formatPrice(item.price)}) = ${formatPrice(itemTotal)}\n`;
+            });
+
+            comandaText += "\n-----------------------------------\n";
+            comandaText += `TOTAL GERAL: ${formatPrice(total)}\n`;
+            comandaText += "-----------------------------------\n";
+            comandaText += "✅ Pedido pronto para ser enviado!";
+            
+            // Copiar para a área de transferência
+            // Usa um textarea temporário para garantir que funcione em iframes e navegadores mais antigos
+            const tempTextArea = document.createElement("textarea");
+            tempTextArea.value = comandaText;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempTextArea);
+            
+            // Atualiza o feedback visual
+            finalSummaryDiv.innerHTML = `<pre class="text-left whitespace-pre-wrap p-4 bg-gray-800 rounded-lg text-sm">${comandaText}</pre>`;
+            finalSummaryDiv.classList.remove('hidden');
+            
+            document.getElementById('copy-btn').textContent = '✅ PEDIDO COPIADO! Cole no WhatsApp.';
+            document.getElementById('copy-btn').classList.remove('bg-green-600', 'hover:bg-green-700');
+            document.getElementById('copy-btn').classList.add('bg-gray-500');
+        };
+
+        // 6. Fechar o Modal de Finalização
+        window.closeComandaModal = () => {
+            document.getElementById('comanda-final-modal').classList.add('hidden');
+            document.getElementById('copy-btn').textContent = '📋 Copiar e Enviar Pedido'; // Reseta o texto
+            document.getElementById('copy-btn').classList.add('bg-green-600', 'hover:bg-green-700');
+            document.getElementById('copy-btn').classList.remove('bg-gray-500');
+        };
+
+        // 7. Funções de UI
+        window.toggleSidebar = () => {
+            document.getElementById('comanda-sidebar').classList.toggle('sidebar-open');
+        };
+        
+        // Função para gerar as seções do menu dinamicamente (permanece a mesma)
+        function generateMenu() {
+            const container = document.getElementById('menu-content');
+            let html = '';
+
+            for (const sectionId in menuData) {
+                const section = menuData[sectionId];
+
+                html += `
+                    <!-- Início da Seção: ${section.title} -->
+                    <section id="${sectionId}" class="pt-24 pb-12 px-4 sm:px-6 lg:px-8">
+                        <div class="max-w-4xl mx-auto">
+                            <h2 class="text-4xl sm:text-5xl font-extrabold section-title mb-2 border-b-4 border-yellow-700/50 pb-2">
+                                ${section.title}
+                            </h2>
+                            <p class="text-gray-400 mb-8 text-lg">${section.description}</p>
+                            
+                            <div class="space-y-4">
+                `;
+
+                section.items.forEach(item => {
+                    const isSeparator = item.name.startsWith('---');
+                    const isDisabled = item.disabled || item.price === 'Consulte' || item.price === 'N/A';
+                    
+                    if (isSeparator) {
+                        html += `
+                            <div class="text-center py-4">
+                                <span class="text-sm font-semibold tracking-widest text-gray-500 uppercase">${item.name.replace(/---/g, '')}</span>
+                            </div>
+                        `;
+                    } else {
+                        const priceDisplay = item.price ? `<span class="price-tag px-4 py-2 text-base font-extrabold rounded-full ml-2 shadow-lg">R$ ${item.price}</span>` : '';
+                        const descDisplay = item.desc ? `<p class="text-gray-400 text-sm mt-1">${item.desc}</p>` : '';
+                        
+                        // Botão de Adicionar
+                        const addButton = isDisabled 
+                            ? `<span class="text-sm text-gray-500 bg-gray-700/50 px-3 py-1 rounded-full">Indisponível</span>`
+                            : `<button 
+                                onclick="addItemToOrder('${item.id}', '${item.name}', '${item.price}')"
+                                class="bg-[#FFC700] hover:bg-yellow-600 text-black font-bold py-2 px-4 rounded-full text-sm transition duration-200 shadow-md">
+                                Adicionar
+                              </button>`;
+
+                        html += `
+                            <div class="flex flex-col md:flex-row justify-between items-start md:items-center item-card p-5 rounded-xl bg-[#1f1f1f]">
+                                <div class="flex-1 min-w-0 mr-4">
+                                    <h3 class="text-xl font-semibold text-white">${item.name}</h3>
+                                    ${descDisplay}
+                                </div>
+                                <div class="flex items-center space-x-4 mt-3 md:mt-0 flex-shrink-0">
+                                    ${priceDisplay}
+                                    ${addButton}
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+
+                html += `
+                            </div>
+                        </div>
+                    </section>
+                    <!-- Fim da Seção: ${section.title} -->
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        // Função de navegação com scroll suave
+        function smoothScroll(targetId) {
+            const targetElement = document.getElementById(targetId);
+            if (targetElement) {
+                // Rola suavemente para o elemento, ajustando o offset do header fixo (90px)
+                window.scrollTo({
+                    top: targetElement.offsetTop - 90,
+                    behavior: 'smooth'
+                });
+            }
+        }
+
+        // Inicialização
+        window.onload = function() {
+            loadOrder(); // Carrega o pedido anterior do localStorage
+            generateMenu();
+            renderOrder(); // Inicializa a comanda
+            
+            // Adiciona event listeners aos botões de navegação
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = e.target.getAttribute('data-target');
+                    smoothScroll(targetId);
+                });
+            });
+        };
+    </script>
+
+    <!-- Barra de Navegação Fixa (Sticky Header) -->
+    <header id="menu-nav" class="fixed top-0 left-0 w-full z-50 transition-all duration-300">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <h1 class="text-3xl font-black text-center sm:text-left">
+                <span class="brand-color">ARENA</span> <span class="text-white">BEACH BAR</span>
+            </h1>
+            
+            <!-- Navegação Principal -->
+            <nav class="mt-3 overflow-x-auto whitespace-nowrap pb-2">
+                <!-- Comidas e Petiscos -->
+                <button data-target="petiscos" class="nav-link text-sm font-medium px-4 py-2 mx-1 rounded-full bg-transparent text-white transition duration-200 border">
+                    🍔 Food & Petiscos
+                </button>
+                <!-- Almoço de Domingo -->
+                <button data-target="almoco" class="nav-link text-sm font-medium px-4 py-2 mx-1 rounded-full bg-transparent text-white transition duration-200 border">
+                    ☀️ Almoço Arena
+                </button>
+                <!-- Drinks (Caipirinhas, Gins, Especiais) -->
+                <button data-target="caipirinhas" class="nav-link text-sm font-medium px-4 py-2 mx-1 rounded-full bg-transparent text-white transition duration-200 border">
+                    🍹 Drinks & Coquetéis
+                </button>
+                <!-- Cervejas -->
+                <button data-target="cervejas" class="nav-link text-sm font-medium px-4 py-2 mx-1 rounded-full bg-transparent text-white transition duration-200 border">
+                    🍻 Cervejas
+                </button>
+                <!-- Não Alcoólicos -->
+                <button data-target="nao_alcoolicas" class="nav-link text-sm font-medium px-4 py-2 mx-1 rounded-full bg-transparent text-white transition duration-200 border">
+                    🥤 Sucos & Hidratação
+                </button>
+                <!-- Doses -->
+                <button data-target="doses" class="nav-link text-sm font-medium px-4 py-2 mx-1 rounded-full bg-transparent text-white transition duration-200 border">
+                    🥃 Doses
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal do Cardápio -->
+    <main id="menu-content" class="pt-8"></main>
+    
+    <!-- Rodapé/Espaçamento final -->
+    <footer class="text-center py-8 text-gray-600 text-sm">
+        <div class="max-w-4xl mx-auto border-t border-gray-700 pt-4 mt-4">
+            Preços sujeitos a alteração. Consulte a disponibilidade.
+        </div>
+    </footer>
+
+    <!-- Botão Flutuante (MOBILE ONLY) -->
+    <button id="floating-cart-btn" onclick="toggleSidebar()" 
+        class="fixed bottom-4 right-4 z-40 bg-[#FFC700] hover:bg-yellow-600 text-black p-4 rounded-full font-extrabold shadow-2xl transform transition-transform duration-300 scale-0 flex items-center space-x-2 md:hidden">
+        <span>Comanda</span>
+        <span id="floating-count" class="bg-black text-[#FFC700] w-6 h-6 rounded-full flex items-center justify-center text-sm">0</span>
+    </button>
+
+    <!-- SIDEBAR DA COMANDA / CARRINHO (Comanda Digital) -->
+    <div id="comanda-sidebar" class="fixed z-40 bg-[#1a1a1a] flex flex-col p-4 overflow-y-auto">
+        
+        <!-- Header da Comanda -->
+        <div class="flex justify-between items-center pb-4 border-b border-gray-700 mb-4">
+            <h3 class="text-2xl font-bold brand-color">Seu Pedido</h3>
+            <button onclick="toggleSidebar()" class="text-gray-400 hover:text-white md:hidden">
+                <!-- Ícone X -->
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+
+        <!-- Lista de Itens do Pedido -->
+        <div id="comanda-list" class="flex-1 space-y-2 overflow-y-auto pb-4">
+            <!-- Itens serão injetados aqui via JS -->
+        </div>
+
+        <!-- Resumo e Finalização -->
+        <div class="pt-4 border-t border-gray-700 mt-auto">
+            <div class="flex justify-between items-center mb-3">
+                <span class="text-lg font-semibold text-white">Total (<span id="total-items-count">0</span> itens):</span>
+                <span id="comanda-total" class="text-2xl font-extrabold brand-color">R$ 0,00</span>
+            </div>
+            
+            <button id="finalize-btn" onclick="showComandaModal()"
+                class="w-full bg-[#FFC700] text-black py-3 rounded-xl font-bold text-lg transition duration-200">
+                Finalizar Pedido
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal de Comanda Finalizada (Custom Alert) -->
+    <div id="comanda-final-modal" class="fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center hidden" onclick="closeComandaModal()">
+        <div id="final-modal-content" class="bg-[#1f1f1f] rounded-xl p-6 max-w-sm w-full mx-4 shadow-2xl" onclick="event.stopPropagation()">
+            <h3 class="text-2xl font-bold brand-color mb-4">Comanda Gerada!</h3>
+            
+            <!-- Campos de Identificação -->
+            <div class="space-y-3 mb-6">
+                <input type="text" id="input-mesa" placeholder="Nº da Mesa / Quadra (Obrigatório)" 
+                    class="w-full p-3 rounded-lg bg-gray-700 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FFC700] border-2 border-transparent" required>
+                <input type="text" id="input-nome" placeholder="Seu Nome (Opcional)" 
+                    class="w-full p-3 rounded-lg bg-gray-700 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FFC700]">
+            </div>
+
+            <button onclick="finalizeAndCopy()" id="copy-btn" 
+                class="w-full bg-green-600 text-white py-3 rounded-xl font-bold text-lg hover:bg-green-700 transition duration-200 mb-3">
+                📋 Copiar e Enviar Pedido
+            </button>
+            
+            <!-- Resumo Final do Pedido (Aparece após copiar) -->
+            <div id="comanda-final-summary" class="hidden mb-6">
+                <!-- Conteúdo do pedido finalizado vai aqui -->
+            </div>
+
+            <button onclick="closeComandaModal()" class="w-full bg-gray-700 text-white py-2 rounded-lg font-semibold hover:bg-gray-600 transition duration-200">
+                Fechar
+            </button>
+        </div>
+    </div>
+
+</body>
+</html>
