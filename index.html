@@ -10,10 +10,10 @@
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
         
-        /* 1. Cores e Fundo para Vibe Arena/Praia */
+        /* 1. Cores e Fundo para Vibe Arena/Lago */
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #121212; /* Fundo bem escuro para contraste */
+            background-color: #0D191C; /* Fundo Azul Escuro (Lago) */
             color: #f0f0f0; /* Texto claro */
         }
         
@@ -22,38 +22,38 @@
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
             transition: transform 0.2s, background-color 0.2s, border 0.2s;
             border: 2px solid transparent;
-            cursor: default; /* Remove o cursor de ponteiro do cartão principal */
+            cursor: default;
         }
         .item-card:hover {
             transform: translateY(-3px);
-            background-color: #202020; /* Escurece um pouco mais no hover */
-            border-color: #FFC700; /* Borda amarela no hover */
+            background-color: #1A282B; /* Escurece um pouco mais no hover */
+            border-color: #00A3A9; /* Cor da água/highlight no hover */
         }
         
-        /* 3. Cor Amarela Principal (Dourado/Sol) */
+        /* 3. Cor Principal (Água/Ciano) */
         .price-tag {
-            background-color: #FFC700; /* Amarelo Dourado Vibrante */
+            background-color: #00A3A9; /* Ciano Água Vibrante */
             color: #1a1a1a;
         }
         .section-title, .brand-color {
-            color: #FFC700;
+            color: #00A3A9;
         }
         
         /* 4. Estilos para o menu fixo (Barra de Navegação) */
         #menu-nav {
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
             backdrop-filter: blur(10px);
-            background-color: rgba(18, 18, 18, 0.95);
+            background-color: rgba(13, 25, 28, 0.95);
         }
         .nav-link:hover {
-            background-color: rgba(255, 199, 0, 0.2) !important; /* Amarelo transparente no hover */
+            background-color: rgba(0, 163, 169, 0.2) !important; /* Ciano transparente no hover */
         }
 
         /* 5. Estilos para o Modal da Comanda */
         #comanda-sidebar {
             transition: transform 0.3s ease-out;
             box-shadow: -4px 0 15px rgba(0, 0, 0, 0.5);
-            background-color: #1a1a1a;
+            background-color: #1A282B; /* Darker than background */
         }
         
         /* Visível no mobile, esconde sidebar (Desktop) */
@@ -63,7 +63,7 @@
                 bottom: 0;
                 left: 0;
                 width: 100%;
-                height: 85%; /* Aumentei um pouco a altura para caber mais itens no mobile */
+                height: 85%;
                 transform: translateY(100%);
             }
             .sidebar-open {
@@ -74,21 +74,33 @@
             }
             
             /* Ajuste de tamanho da fonte nos títulos dos itens para Mobile */
-            .item-card h3 {
-                font-size: 1.1rem; /* Um pouco maior que o padrão para mobile */
+            /* REDUZIDO O TAMANHO DO TITULO DA SEÇÃO NO MOBILE PARA MENOS ROLAGEM */
+            .section-title {
+                font-size: 2rem; /* De 3xl para 2xl */
             }
+            .item-card h3 {
+                font-size: 1.05rem; /* Levemente reduzido */
+            }
+            /* AJUSTE NO PADDING E MARGIN PARA DENSIDADE */
+            .item-card {
+                padding: 0.75rem !important; /* Reduzido de p-4 para p-3 */
+            }
+            .space-y-3 > * + * {
+                margin-top: 0.5rem !important; /* Reduzido o espaço vertical */
+            }
+
             /* Ajuste nos botões de quantidade (maior touch target) */
             .qty-btn {
-                width: 32px !important;
-                height: 32px !important;
-                font-size: 1.25rem; /* Aumenta o alvo de toque */
+                width: 34px !important; 
+                height: 34px !important;
+                font-size: 1.3rem;
             }
         }
         
         /* Esconde botão flutuante no desktop, mostra sidebar */
         @media (min-width: 768px) {
              #comanda-sidebar {
-                transform: translateX(0) !important; /* Sempre visível no desktop */
+                transform: translateX(0) !important;
                 height: 100vh;
                 top: 0;
                 right: 0;
@@ -99,7 +111,7 @@
                 display: none;
             }
             main {
-                margin-right: 320px; /* Cria espaço para a sidebar */
+                margin-right: 320px;
             }
             .qty-btn {
                 width: 28px;
@@ -113,12 +125,16 @@
 
     <!-- Estrutura de Dados do Cardápio (JavaScript) -->
     <script>
-        // Dados do Cardápio (Ajustados para ter IDs únicos e preços em string)
+        // Número de WhatsApp para onde a comanda será enviada (Brasil 55)
+        const WHATSAPP_NUMBER = '5599981754038';
+        
+        // Dados do Cardápio (REORDENADO para colocar ADICIONAIS perto dos Petiscos)
         const menuData = {
             'petiscos': {
                 title: '🍔 Petiscos & Porções',
                 description: 'Ideal para compartilhar após o Beach Tennis. Pra cima!',
                 items: [
+                    { id: 'novo-item-lago', name: 'NOVO ITEM - Detalhes Pendentes', desc: 'Edite o código para adicionar a descrição e o preço.', price: '0,00', disabled: true },
                     { id: 'batata-frita', name: 'Batata Frita', desc: 'Acompanha Molho Rosé.', price: '20,00' },
                     { id: 'macaxeira', name: 'Macaxeira', desc: 'Acompanha Molho Rosé.', price: '20,00' },
                     { id: 'file-fritas', name: 'Filé com Fritas', desc: '300g de filé e 150g de batata.', price: '65,00' },
@@ -145,6 +161,16 @@
                     { id: 'caldo-camarao', name: 'Caldinho de Camarão', desc: 'Com Ovo e Azeitona.', price: '15,00' },
                     { id: 'caldo-peixe', name: 'Caldinho de Peixe', desc: 'Com Ovo e Azeitona.', price: '10,00' },
                     { id: 'caldo-macaxeira', name: 'Caldinho de Macaxeira', desc: 'Com Ovo e Azeitona.', price: '10,00' },
+                ]
+            },
+            'adicionais': { // MOVIDO PARA CIMA
+                title: '➕ Adicionais e Extras',
+                description: 'Para turbinar o seu prato!',
+                items: [
+                    { id: 'add-arroz', name: 'Arroz', price: '4,00' },
+                    { id: 'add-farofa', name: 'Farofa', price: '1,50' },
+                    { id: 'add-vinagrete', name: 'Vinagrete', price: '1,50' },
+                    { id: 'add-geleia-pimenta', name: 'Geléia de Pimenta', price: 'N/A', disabled: true },
                 ]
             },
             'almoco': {
@@ -297,16 +323,6 @@
                     { id: 'ice-skol-beats', name: 'Skol Beats', price: '11,00' },
                     { id: 'ice-51', name: '51 Ice - Sabores', price: '11,00' },
                 ]
-            },
-            'adicionais': {
-                title: '➕ Adicionais e Extras',
-                description: 'Para turbinar o seu prato!',
-                items: [
-                    { id: 'add-arroz', name: 'Arroz', price: '4,00' },
-                    { id: 'add-farofa', name: 'Farofa', price: '1,50' },
-                    { id: 'add-vinagrete', name: 'Vinagrete', price: '1,50' },
-                    { id: 'add-geleia-pimenta', name: 'Geléia de Pimenta', price: 'N/A', disabled: true },
-                ]
             }
         };
 
@@ -345,14 +361,21 @@
 
         // Função utilitária para converter string de preço (ex: '20,00') para número
         const parsePrice = (priceString) => {
-            return parseFloat(priceString.replace(',', '.'));
+            // CORREÇÃO: Verifica se priceString é válido antes de chamar .replace()
+            if (!priceString || typeof priceString !== 'string' || priceString.toUpperCase() === 'N/A' || priceString.toUpperCase() === 'CONSULTE') {
+                return 0;
+            }
+            // Remove 'R$' e espaços, substitui vírgula por ponto
+            return parseFloat(priceString.replace('R$', '').trim().replace(',', '.'));
         };
 
         // 1. Adicionar Item ao Pedido
         window.addItemToOrder = (itemId, itemName, itemPriceStr) => {
-            if (!itemPriceStr || itemPriceStr === 'N/A') return;
-
+            // Usa a função parsePrice para validar e obter o preço como número
             const itemPrice = parsePrice(itemPriceStr);
+
+            if (itemPrice <= 0) return; // Não adiciona se o preço for zero ou inválido
+
             const existingItem = currentOrder.find(item => item.id === itemId);
 
             if (existingItem) {
@@ -428,7 +451,7 @@
             // Ativa/Desativa botão de finalizar
             finalizeBtn.disabled = totalCount === 0;
             finalizeBtn.classList.toggle('opacity-50', totalCount === 0);
-            finalizeBtn.classList.toggle('hover:bg-yellow-600', totalCount > 0);
+            finalizeBtn.classList.toggle('hover:bg-cyan-600', totalCount > 0);
 
             // Mostra/Esconde botão flutuante no mobile
             const floatingBtn = document.getElementById('floating-cart-btn');
@@ -450,8 +473,8 @@
             }, 50);
         };
 
-        // 5. Finalizar e Copiar o Pedido
-        window.finalizeAndCopy = () => {
+        // 5. Finalizar e ENVIAR VIA WHATSAPP
+        window.finalizeAndSendWhatsapp = () => {
             const mesaInput = document.getElementById('input-mesa');
             const nomeInput = document.getElementById('input-nome');
             const finalSummaryDiv = document.getElementById('comanda-final-summary');
@@ -482,32 +505,36 @@
             comandaText += "\n-----------------------------------\n";
             comandaText += `TOTAL GERAL: ${formatPrice(total)}\n`;
             comandaText += "-----------------------------------\n";
-            comandaText += "✅ Pedido pronto para ser enviado!";
+            comandaText += "✅ Pedido gerado. É só enviar!";
             
-            // Copiar para a área de transferência
-            // Usa um textarea temporário para garantir que funcione em iframes e navegadores mais antigos
-            const tempTextArea = document.createElement("textarea");
-            tempTextArea.value = comandaText;
-            document.body.appendChild(tempTextArea);
-            tempTextArea.select();
-            document.execCommand('copy');
-            document.body.removeChild(tempTextArea);
-            
+            // URL Encode e Abre o WhatsApp
+            const encodedText = encodeURIComponent(comandaText);
+            const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodedText}`;
+            window.open(whatsappUrl, '_blank'); 
+
             // Atualiza o feedback visual
-            finalSummaryDiv.innerHTML = `<pre class="text-left whitespace-pre-wrap p-4 bg-gray-800 rounded-lg text-sm">${comandaText}</pre>`;
+            finalSummaryDiv.innerHTML = `
+                <p class="text-green-400 font-semibold text-center mb-3">O pedido foi gerado. Agora é só ENVIAR no WhatsApp que abriu!</p>
+                <pre class="text-left whitespace-pre-wrap p-4 bg-gray-800 rounded-lg text-sm">${comandaText}</pre>
+            `;
             finalSummaryDiv.classList.remove('hidden');
             
-            document.getElementById('copy-btn').textContent = '✅ PEDIDO COPIADO! Cole no WhatsApp.';
-            document.getElementById('copy-btn').classList.remove('bg-green-600', 'hover:bg-green-700');
-            document.getElementById('copy-btn').classList.add('bg-gray-500');
+            document.getElementById('send-btn').textContent = '✅ WHATSAPP ABERTO! NOVO PEDIDO LIMPO.';
+            document.getElementById('send-btn').classList.remove('bg-green-600', 'hover:bg-green-700');
+            document.getElementById('send-btn').classList.add('bg-gray-500');
+            
+            // Esvazia a comanda após o envio para novo pedido
+            currentOrder = [];
+            saveOrder();
+            renderOrder();
         };
 
         // 6. Fechar o Modal de Finalização
         window.closeComandaModal = () => {
             document.getElementById('comanda-final-modal').classList.add('hidden');
-            document.getElementById('copy-btn').textContent = '📋 Copiar e Enviar Pedido'; // Reseta o texto
-            document.getElementById('copy-btn').classList.add('bg-green-600', 'hover:bg-green-700');
-            document.getElementById('copy-btn').classList.remove('bg-gray-500');
+            document.getElementById('send-btn').textContent = '📲 Enviar Comanda via WhatsApp'; // Reseta o texto
+            document.getElementById('send-btn').classList.add('bg-green-600', 'hover:bg-green-700');
+            document.getElementById('send-btn').classList.remove('bg-gray-500');
         };
 
         // 7. Funções de UI
@@ -515,7 +542,7 @@
             document.getElementById('comanda-sidebar').classList.toggle('sidebar-open');
         };
         
-        // Função para gerar as seções do menu dinamicamente (permanece a mesma)
+        // Função para gerar as seções do menu dinamicamente (IMPLEMENTAÇÃO DO GRID)
         function generateMenu() {
             const container = document.getElementById('menu-content');
             let html = '';
@@ -525,46 +552,49 @@
 
                 html += `
                     <!-- Início da Seção: ${section.title} -->
-                    <section id="${sectionId}" class="pt-24 pb-12 px-4 sm:px-6 lg:px-8">
-                        <div class="max-w-4xl mx-auto">
-                            <h2 class="text-4xl sm:text-5xl font-extrabold section-title mb-2 border-b-4 border-yellow-700/50 pb-2">
+                    <!-- REDUZIDA A MARGEM SUPERIOR PARA O MOBILE (pt-1) -->
+                    <section id="${sectionId}" class="pb-8 pt-1"> 
+                        <div>
+                            <h2 class="text-3xl font-extrabold section-title mb-2 border-b-2 border-gray-700/50 pb-1">
                                 ${section.title}
                             </h2>
-                            <p class="text-gray-400 mb-8 text-lg">${section.description}</p>
+                            <p class="text-gray-400 mb-4 text-sm">${section.description}</p>
                             
-                            <div class="space-y-4">
+                            <!-- OTIMIZAÇÃO: space-y-2 para menos espaço -->
+                            <div class="space-y-2"> 
                 `;
 
                 section.items.forEach(item => {
                     const isSeparator = item.name.startsWith('---');
-                    const isDisabled = item.disabled || item.price === 'Consulte' || item.price === 'N/A';
+                    const isDisabled = item.disabled || item.price === 'Consulte' || item.price === 'N/A' || parsePrice(item.price) === 0;
                     
                     if (isSeparator) {
                         html += `
-                            <div class="text-center py-4">
-                                <span class="text-sm font-semibold tracking-widest text-gray-500 uppercase">${item.name.replace(/---/g, '')}</span>
+                            <div class="text-center py-2"> <!-- Reduzido py-3 para py-2 -->
+                                <span class="text-xs font-semibold tracking-widest text-gray-500 uppercase">${item.name.replace(/---/g, '')}</span>
                             </div>
                         `;
                     } else {
-                        const priceDisplay = item.price ? `<span class="price-tag px-4 py-2 text-base font-extrabold rounded-full ml-2 shadow-lg">R$ ${item.price}</span>` : '';
-                        const descDisplay = item.desc ? `<p class="text-gray-400 text-sm mt-1">${item.desc}</p>` : '';
+                        const priceDisplay = item.price ? `<span class="price-tag px-3 py-1.5 text-sm font-extrabold rounded-full ml-2 shadow-lg">R$ ${item.price}</span>` : '';
+                        const descDisplay = item.desc ? `<p class="text-gray-400 text-xs mt-1">${item.desc}</p>` : '';
                         
-                        // Botão de Adicionar
+                        // Botão de Adicionar (Ajustado o tamanho para melhor toque)
                         const addButton = isDisabled 
-                            ? `<span class="text-sm text-gray-500 bg-gray-700/50 px-3 py-1 rounded-full">Indisponível</span>`
+                            ? `<span class="text-xs text-gray-500 bg-gray-700/50 px-3 py-1 rounded-full">Indisponível</span>`
                             : `<button 
                                 onclick="addItemToOrder('${item.id}', '${item.name}', '${item.price}')"
-                                class="bg-[#FFC700] hover:bg-yellow-600 text-black font-bold py-2 px-4 rounded-full text-sm transition duration-200 shadow-md">
+                                class="bg-[#00A3A9] hover:bg-cyan-600 text-black font-bold py-1.5 px-3 rounded-full text-sm transition duration-200 shadow-md">
                                 Adicionar
                               </button>`;
 
                         html += `
-                            <div class="flex flex-col md:flex-row justify-between items-start md:items-center item-card p-5 rounded-xl bg-[#1f1f1f]">
+                            <!-- REDUZIDO O PADDING PARA p-3 NO MOBILE (p-4 foi para p-3.75 com a classe .item-card) -->
+                            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center item-card p-3 rounded-xl bg-[#1A282B]">
                                 <div class="flex-1 min-w-0 mr-4">
-                                    <h3 class="text-xl font-semibold text-white">${item.name}</h3>
+                                    <h3 class="text-lg font-semibold text-white">${item.name}</h3>
                                     ${descDisplay}
                                 </div>
-                                <div class="flex items-center space-x-4 mt-3 md:mt-0 flex-shrink-0">
+                                <div class="flex items-center space-x-2 mt-2 sm:mt-0 flex-shrink-0">
                                     ${priceDisplay}
                                     ${addButton}
                                 </div>
@@ -622,42 +652,51 @@
                     src="https://lh3.googleusercontent.com/gg/AAHar4fNFpiTk2P75K-k_vF4fpZFF-fX3hLL9psBqy33EFFFwoWvAbpK290ywBdf7hpu3pW4sAUEoL5qlTy--AbNHsu3E0YSqpEnkc2d9gu-eMuLHtDNkYVdVrSivKdqZH4km9rojhdZFzPIxI8c7KS6VdtOW30j6a7BUhk6O3gcnzCCMoWE30SXBNkF54SbtZr-BlKjmFX7abawontl0hCfXYr71tFDNBR1F6FrvPPVx6QU38teqE-SIxjFSXfGZcWYrtWg0471j8pmFZ1ozGC2ydA9TtpzHWRZEw=d" 
                     alt="Logo Arena Beach Bar" 
                     class="h-16 w-auto mb-2" 
-                    onerror="this.onerror=null;this.src='https://placehold.co/200x80/121212/FFC700?text=LOGO+ARENA'"
+                    onerror="this.onerror=null;this.src='https://placehold.co/200x80/0D191C/00A3A9?text=LOGO+ARENA'"
                 >
             </div>
             
             <!-- Navegação Principal -->
             <nav class="mt-3 overflow-x-auto whitespace-nowrap pb-2">
                 <!-- Comidas e Petiscos -->
-                <button data-target="petiscos" class="nav-link text-sm font-medium px-4 py-2 mx-1 rounded-full bg-transparent text-white transition duration-200 border">
+                <button data-target="petiscos" class="nav-link text-sm font-medium px-4 py-2 mx-1 rounded-full bg-transparent text-white transition duration-200 border border-gray-600 hover:border-[#00A3A9]">
                     🍔 Food & Petiscos
                 </button>
+                <!-- Caldinhos -->
+                <button data-target="caldos" class="nav-link text-sm font-medium px-4 py-2 mx-1 rounded-full bg-transparent text-white transition duration-200 border border-gray-600 hover:border-[#00A3A9]">
+                    🍵 Caldinhos
+                </button>
+                <!-- Adicionais (MOVIDO) -->
+                <button data-target="adicionais" class="nav-link text-sm font-medium px-4 py-2 mx-1 rounded-full bg-transparent text-white transition duration-200 border border-gray-600 hover:border-[#00A3A9]">
+                    ➕ Adicionais
+                </button>
                 <!-- Almoço de Domingo -->
-                <button data-target="almoco" class="nav-link text-sm font-medium px-4 py-2 mx-1 rounded-full bg-transparent text-white transition duration-200 border">
+                <button data-target="almoco" class="nav-link text-sm font-medium px-4 py-2 mx-1 rounded-full bg-transparent text-white transition duration-200 border border-gray-600 hover:border-[#00A3A9]">
                     ☀️ Almoço Arena
                 </button>
                 <!-- Drinks (Caipirinhas, Gins, Especiais) -->
-                <button data-target="caipirinhas" class="nav-link text-sm font-medium px-4 py-2 mx-1 rounded-full bg-transparent text-white transition duration-200 border">
+                <button data-target="caipirinhas" class="nav-link text-sm font-medium px-4 py-2 mx-1 rounded-full bg-transparent text-white transition duration-200 border border-gray-600 hover:border-[#00A3A9]">
                     🍹 Drinks & Coquetéis
                 </button>
                 <!-- Cervejas -->
-                <button data-target="cervejas" class="nav-link text-sm font-medium px-4 py-2 mx-1 rounded-full bg-transparent text-white transition duration-200 border">
+                <button data-target="cervejas" class="nav-link text-sm font-medium px-4 py-2 mx-1 rounded-full bg-transparent text-white transition duration-200 border border-gray-600 hover:border-[#00A3A9]">
                     🍻 Cervejas
                 </button>
                 <!-- Não Alcoólicos -->
-                <button data-target="nao_alcoolicas" class="nav-link text-sm font-medium px-4 py-2 mx-1 rounded-full bg-transparent text-white transition duration-200 border">
+                <button data-target="nao_alcoolicas" class="nav-link text-sm font-medium px-4 py-2 mx-1 rounded-full bg-transparent text-white transition duration-200 border border-gray-600 hover:border-[#00A3A9]">
                     🥤 Sucos & Hidratação
                 </button>
                 <!-- Doses -->
-                <button data-target="doses" class="nav-link text-sm font-medium px-4 py-2 mx-1 rounded-full bg-transparent text-white transition duration-200 border">
+                <button data-target="doses" class="nav-link text-sm font-medium px-4 py-2 mx-1 rounded-full bg-transparent text-white transition duration-200 border border-gray-600 hover:border-[#00A3A9]">
                     🥃 Doses
                 </button>
             </nav>
         </div>
     </header>
 
-    <!-- Conteúdo Principal do Cardápio -->
-    <main id="menu-content" class="pt-8"></main>
+    <!-- Conteúdo Principal do Cardápio (IMPLEMENTAÇÃO DO GRID) -->
+    <!-- GRID DE COLUNAS APENAS PARA TELAS MAIORES QUE MOBILE -->
+    <main id="menu-content" class="pt-24 pb-8 px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 max-w-screen-xl mx-auto"></main>
     
     <!-- Rodapé/Espaçamento final -->
     <footer class="text-center py-8 text-gray-600 text-sm">
@@ -668,13 +707,13 @@
 
     <!-- Botão Flutuante (MOBILE ONLY) -->
     <button id="floating-cart-btn" onclick="toggleSidebar()" 
-        class="fixed bottom-4 right-4 z-40 bg-[#FFC700] hover:bg-yellow-600 text-black p-4 rounded-full font-extrabold shadow-2xl transform transition-transform duration-300 scale-0 flex items-center space-x-2 md:hidden">
+        class="fixed bottom-4 right-4 z-40 bg-[#00A3A9] hover:bg-cyan-600 text-black p-4 rounded-full font-extrabold shadow-2xl transform transition-transform duration-300 scale-0 flex items-center space-x-2 md:hidden">
         <span>Comanda</span>
-        <span id="floating-count" class="bg-black text-[#FFC700] w-6 h-6 rounded-full flex items-center justify-center text-sm">0</span>
+        <span id="floating-count" class="bg-black text-[#00A3A9] w-6 h-6 rounded-full flex items-center justify-center text-sm">0</span>
     </button>
 
     <!-- SIDEBAR DA COMANDA / CARRINHO (Comanda Digital) -->
-    <div id="comanda-sidebar" class="fixed z-40 bg-[#1a1a1a] flex flex-col p-4 overflow-y-auto">
+    <div id="comanda-sidebar" class="fixed z-40 bg-[#1A282B] flex flex-col p-4 overflow-y-auto">
         
         <!-- Header da Comanda -->
         <div class="flex justify-between items-center pb-4 border-b border-gray-700 mb-4">
@@ -698,7 +737,7 @@
             </div>
             
             <button id="finalize-btn" onclick="showComandaModal()"
-                class="w-full bg-[#FFC700] text-black py-3 rounded-xl font-bold text-lg transition duration-200">
+                class="w-full bg-[#00A3A9] text-black py-3 rounded-xl font-bold text-lg transition duration-200">
                 Finalizar Pedido
             </button>
         </div>
@@ -706,23 +745,23 @@
 
     <!-- Modal de Comanda Finalizada (Custom Alert) -->
     <div id="comanda-final-modal" class="fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center hidden" onclick="closeComandaModal()">
-        <div id="final-modal-content" class="bg-[#1f1f1f] rounded-xl p-6 max-w-sm w-full mx-4 shadow-2xl" onclick="event.stopPropagation()">
+        <div id="final-modal-content" class="bg-[#1A282B] rounded-xl p-6 max-w-sm w-full mx-4 shadow-2xl" onclick="event.stopPropagation()">
             <h3 class="text-2xl font-bold brand-color mb-4">Comanda Gerada!</h3>
             
             <!-- Campos de Identificação -->
             <div class="space-y-3 mb-6">
                 <input type="text" id="input-mesa" placeholder="Nº da Mesa / Quadra (Obrigatório)" 
-                    class="w-full p-3 rounded-lg bg-gray-700 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FFC700] border-2 border-transparent" required>
+                    class="w-full p-3 rounded-lg bg-gray-700 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#00A3A9] border-2 border-transparent" required>
                 <input type="text" id="input-nome" placeholder="Seu Nome (Opcional)" 
-                    class="w-full p-3 rounded-lg bg-gray-700 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FFC700]">
+                    class="w-full p-3 rounded-lg bg-gray-700 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#00A3A9]">
             </div>
 
-            <button onclick="finalizeAndCopy()" id="copy-btn" 
+            <button onclick="finalizeAndSendWhatsapp()" id="send-btn" 
                 class="w-full bg-green-600 text-white py-3 rounded-xl font-bold text-lg hover:bg-green-700 transition duration-200 mb-3">
-                📋 Copiar e Enviar Pedido
+                📲 Enviar Comanda via WhatsApp
             </button>
             
-            <!-- Resumo Final do Pedido (Aparece após copiar) -->
+            <!-- Resumo Final do Pedido (Aparece após o envio) -->
             <div id="comanda-final-summary" class="hidden mb-6">
                 <!-- Conteúdo do pedido finalizado vai aqui -->
             </div>
