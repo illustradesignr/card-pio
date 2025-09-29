@@ -63,7 +63,7 @@
                 bottom: 0;
                 left: 0;
                 width: 100%;
-                height: 80%; /* Altura no mobile */
+                height: 85%; /* Aumentei um pouco a altura para caber mais itens no mobile */
                 transform: translateY(100%);
             }
             .sidebar-open {
@@ -71,6 +71,17 @@
             }
             #floating-cart-btn {
                 display: flex;
+            }
+            
+            /* Ajuste de tamanho da fonte nos títulos dos itens para Mobile */
+            .item-card h3 {
+                font-size: 1.1rem; /* Um pouco maior que o padrão para mobile */
+            }
+            /* Ajuste nos botões de quantidade (maior touch target) */
+            .qty-btn {
+                width: 32px !important;
+                height: 32px !important;
+                font-size: 1.25rem; /* Aumenta o alvo de toque */
             }
         }
         
@@ -89,6 +100,11 @@
             }
             main {
                 margin-right: 320px; /* Cria espaço para a sidebar */
+            }
+            .qty-btn {
+                width: 28px;
+                height: 28px;
+                font-size: 1.125rem;
             }
         }
     </style>
@@ -394,9 +410,9 @@
                                 <p class="text-xs text-gray-400">${formatPrice(item.price)} x ${item.quantity}</p>
                             </div>
                             <div class="flex items-center space-x-2">
-                                <button onclick="updateQuantity('${item.id}', -1)" class="w-6 h-6 bg-gray-600 hover:bg-red-500 text-white rounded-full transition duration-150 flex items-center justify-center text-lg leading-none p-0">-</button>
+                                <button onclick="updateQuantity('${item.id}', -1)" class="qty-btn bg-gray-600 hover:bg-red-500 text-white rounded-full transition duration-150 flex items-center justify-center text-lg leading-none p-0">-</button>
                                 <span class="font-bold text-lg text-white">${item.quantity}</span>
-                                <button onclick="updateQuantity('${item.id}', 1)" class="w-6 h-6 bg-gray-600 hover:bg-green-500 text-white rounded-full transition duration-150 flex items-center justify-center text-lg leading-none p-0">+</button>
+                                <button onclick="updateQuantity('${item.id}', 1)" class="qty-btn bg-gray-600 hover:bg-green-500 text-white rounded-full transition duration-150 flex items-center justify-center text-lg leading-none p-0">+</button>
                             </div>
                             <span class="font-extrabold text-sm ml-4 brand-color flex-shrink-0">${formatPrice(itemTotal)}</span>
                         </div>
@@ -713,4 +729,3 @@
 
 </body>
 </html>
-
